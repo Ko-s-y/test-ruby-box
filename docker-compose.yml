@@ -10,11 +10,12 @@ services:
       - "5432:5432"
 
   web:
-    build: .
-    command: bash -c "rm -f tmp/pids/server.pid && rails server -b '0.0.0.0'"
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: bash -c "rm -f tmp/pids/server.pid && bundle exec rails server -b '0.0.0.0'"
     volumes:
-      - .:/app
-      - bundle_cache:/usr/local/bundle
+      - .:/rails
     ports:
       - "3000:3000"
     depends_on:
@@ -22,7 +23,9 @@ services:
     environment:
       DATABASE_URL: postgres://postgres:password@db:5432
       RAILS_ENV: development
+      # RUBY_BOX: "1"  # Ruby::BOX を有効化する場合はコメント解除
+    stdin_open: true
+    tty: true
 
 volumes:
   postgres_data:
-  bundle_cache:
